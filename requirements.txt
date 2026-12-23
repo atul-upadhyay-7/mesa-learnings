@@ -1,0 +1,6 @@
+# Mesa is pinned to the commit every number in this repo was measured on.
+# The weekly CI run also tests against Mesa's main branch, so a change there
+# shows up as a failing test rather than as a stale note.
+mesa @ git+https://github.com/mesa/mesa@ab5911df04884137c7ff7bd3ae9bcd125d4e529e
+matplotlib==3.11.2
+pytest==9.2.0
