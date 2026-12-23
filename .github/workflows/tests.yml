@@ -1,0 +1,37 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1" # Mondays: do the runs still behave the way the results say?
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    name: ${{ matrix.model }} on ${{ matrix.config.os }}, Mesa ${{ matrix.config.mesa }}
+    runs-on: ${{ matrix.config.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [run-lifecycle, time-precision, recorders, states]
+        config:
+          - { os: ubuntu-latest, mesa: pinned }
+          - { os: windows-latest, mesa: pinned }
+          - { os: ubuntu-latest, mesa: main }
+    defaults:
+      run:
+        working-directory: models/${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r ../../requirements.txt
+      - if: matrix.config.mesa == 'main'
+        run: python -m pip install --force-reinstall --no-deps "mesa @ git+https://github.com/mesa/mesa@main"
+      - run: python -m pytest -q
